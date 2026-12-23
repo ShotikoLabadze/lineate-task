@@ -28,3 +28,10 @@ coverage/
 .idea/
 .DS_Store
 Thumbs.db
+
+
+# AI / Agent configs
+.agents/
+.claude/
+.cursor/
+.devin/
