@@ -1,14 +1,12 @@
 "use client";
 
-import { useCreateOrder } from "@/features/orders/hooks/UseOrders";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useCart } from "../context/cart-context";
+import { useCheckout } from "../hooks/useCart";
 import { CartItemRow } from "./CartItemRow";
 import { CartSummary } from "./CartSummary";
 
 export function CartView() {
-  const router = useRouter();
   const {
     items,
     isHydrated,
@@ -16,27 +14,9 @@ export function CartView() {
     totalCents,
     updateQuantity,
     removeItem,
-    clearCart,
   } = useCart();
 
-  const createOrder = useCreateOrder();
-
-  function handlePlaceOrder() {
-    createOrder.mutate(
-      {
-        items: items.map((item: any) => ({
-          productId: item.product.id,
-          quantity: item.quantity,
-        })),
-      },
-      {
-        onSuccess: (order: any) => {
-          clearCart();
-          router.push(`/orders/${order.id}`);
-        },
-      },
-    );
-  }
+  const { placeOrder, isPending, isError, error } = useCheckout();
 
   if (!isHydrated) {
     return <div className="h-40 animate-pulse rounded-xl bg-gray-100" />;
@@ -65,10 +45,10 @@ export function CartView() {
         Shopping Cart
       </h1>
 
-      {createOrder.isError && (
+      {isError && (
         <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
           <p className="font-semibold">Could not place order</p>
-          <p className="mt-1">{(createOrder.error as Error)?.message}</p>
+          <p className="mt-1">{(error as Error)?.message}</p>
         </div>
       )}
 
@@ -87,8 +67,8 @@ export function CartView() {
         <CartSummary
           subtotalCents={subtotalCents}
           totalCents={totalCents}
-          isPending={createOrder.isPending}
-          onPlaceOrder={handlePlaceOrder}
+          isPending={isPending}
+          onPlaceOrder={placeOrder}
         />
       </div>
     </div>
