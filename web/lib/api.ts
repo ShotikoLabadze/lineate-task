@@ -1,5 +1,3 @@
-import { CreateOrderPayload, Order, Product } from "./types";
-
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api";
 
 export class ApiError extends Error {
@@ -12,7 +10,7 @@ export class ApiError extends Error {
   }
 }
 
-async function apiFetch<T>(path: string, options?: RequestInit) {
+export async function apiFetch(path: string, options?: RequestInit) {
   const response = await fetch(`${API_URL}${path}`, {
     headers: {
       "Content-Type": "application/json",
@@ -31,24 +29,10 @@ async function apiFetch<T>(path: string, options?: RequestInit) {
       } else if (typeof errorBody?.message === "string") {
         errorMessage = errorBody.message;
       }
-    } catch {
-      // ignore JSON parse errors
-    }
+    } catch {}
 
     throw new ApiError(errorMessage, response.status);
   }
 
-  return (await response.json()) as T;
+  return response.json();
 }
-
-export const api = {
-  getProducts: () => apiFetch<Product[]>("/products"),
-  getProduct: (id: string) => apiFetch<Product>(`/products/${id}`),
-  createOrder: (payload: CreateOrderPayload) =>
-    apiFetch<Order>("/orders", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
-  getOrders: () => apiFetch<Order[]>("/orders"),
-  getOrder: (id: string) => apiFetch<Order>(`/orders/${id}`),
-};
